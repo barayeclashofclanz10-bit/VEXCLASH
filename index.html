@@ -1,1 +1,166 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXCLASH | بازار کلش آف کلنز</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{background:#111a30;padding:22px 16px;text-align:center;border-bottom:2px solid #e9a52a}
+header h1{color:#ffc34d;margin:0;font-size:30px}
+header p{color:#cbd5e1;font-size:13px}
+nav{display:flex;justify-content:center;gap:10px;padding:15px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:10px;padding:12px 18px;background:#263653;color:white;font-size:14px;cursor:pointer;text-decoration:none}
+button.active,.primary{background:#d99a28;color:#111;font-weight:bold}
+.container{max-width:850px;margin:auto;padding:15px}
+h2{font-size:19px;color:#ffc34d}
+.search,input,select,textarea{width:100%;padding:13px;margin:7px 0;background:#18243b;color:white;border:1px solid #34435e;border-radius:9px;font-size:14px}
+textarea{min-height:100px;resize:vertical}
+.card{background:#141f35;border:1px solid #34435e;border-radius:13px;padding:16px;margin:12px 0}
+.price{color:#4ade80;font-weight:bold;font-size:19px}
+.tag{color:#fbbf24;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form{margin-top:25px}
+.submit{width:100%;background:#d99a28;color:#111;font-weight:bold;padding:15px;margin-top:10px}
+.telegram{display:block;text-align:center;background:#168bd0;color:white;padding:16px;border-radius:10px;text-decoration:none;margin:15px 0}
+footer{text-align:center;color:#8491a8;padding:30px;font-size:12px}
+small{color:#aab5c8;line-height:2}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚔️ VEXCLASH</h1>
+<p>بازار خرید و فروش اکانت و کلن کلش آف کلنز</p>
+</header>
+
+<nav>
+<button class="active" onclick="filterAds('همه',this)">همه آگهی‌ها</button>
+<button onclick="filterAds('اکانت',this)">اکانت‌ها</button>
+<button onclick="filterAds('کلن',this)">کلن‌ها</button>
+</nav>
+
+<main class="container">
+
+<h2>🔎 جست‌وجوی آگهی</h2>
+<input class="search" id="search" placeholder="نام اکانت یا کلن را جست‌وجو کن..." oninput="renderAds()">
+
+<h2>🏆 آگهی‌های فروش</h2>
+<div id="ads"></div>
+
+<div class="card form">
+<h2>➕ ثبت آگهی جدید</h2>
+<small>مشخصات آگهی را وارد کن. درخواست تو برای بررسی به مدیر سایت در تلگرام ارسال می‌شود.</small>
+
+<form id="adForm">
+<select id="type" required>
+<option value="">نوع آگهی را انتخاب کن</option>
+<option>اکانت</option>
+<option>کلن</option>
+</select>
+
+<input id="title" placeholder="عنوان آگهی" required>
+<input id="level" placeholder="سطح یا مشخصات اکانت / کلن">
+<input id="price" type="number" min="0" placeholder="قیمت به تومان" required>
+<textarea id="description" placeholder="توضیحات کامل آگهی" required></textarea>
+
+<button class="submit" type="submit">ارسال آگهی برای مدیر</button>
+</form>
+</div>
+
+<a class="telegram" id="telegramLink" href="#" target="_blank">
+✈️ ارتباط مستقیم با مدیر در تلگرام
+</a>
+
+<div class="card">
+<h2>📌 قوانین VEXCLASH</h2>
+<small>
+۱. اطلاعات آگهی باید صحیح باشد.<br>
+۲. آگهی‌ها قبل از انتشار باید توسط مدیر بررسی شوند.<br>
+۳. از ارسال اطلاعات ورود، رمز عبور یا کد تأیید خودداری کنید.<br>
+۴. خرید و فروش اکانت ممکن است با قوانین Supercell مغایرت داشته باشد و خطر مسدودشدن حساب را دارد.
+</small>
+</div>
+
+</main>
+
+<footer>
+VEXCLASH © 2026
+<br>بازار تخصصی کلش آف کلنز
+</footer>
+
+<script>
+const ADMIN = "YOUR_TELEGRAM_USERNAME";
+
+let ads = [];
+let currentFilter = "همه";
+
+function renderAds(){
+ const q = document.getElementById("search").value.toLowerCase();
+ const list = ads.filter(a =>
+ (currentFilter==="همه" || a.type===currentFilter) &&
+ (a.title.toLowerCase().includes(q) || a.description.toLowerCase().includes(q))
+ );
+ const box = document.getElementById("ads");
+ if(!list.length){
+  box.innerHTML='<div class="card">هنوز آگهی تأییدشده‌ای ثبت نشده است.</div>';
+  return;
+ }
+ box.innerHTML=list.map(a=>`
+ <div class="card">
+ <span class="tag">${a.type}</span>
+ <h3>${escapeHTML(a.title)}</h3>
+ <p>${escapeHTML(a.level)}</p>
+ <p>${escapeHTML(a.description)}</p>
+ <div class="price">${Number(a.price).toLocaleString("fa-IR")} تومان</div>
+ <small>برای خرید، با مدیر سایت تماس بگیر.</small>
+ </div>`).join("");
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function filterAds(type,button){
+ currentFilter=type;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderAds();
+}
+
+document.getElementById("telegramLink").href="https://t.me/"+ADMIN;
+
+document.getElementById("adForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const type=document.getElementById("type").value;
+ const title=document.getElementById("title").value.trim();
+ const level=document.getElementById("level").value.trim();
+ const price=document.getElementById("price").value;
+ const description=document.getElementById("description").value.trim();
+
+ const message=`درخواست ثبت آگهی VEXCLASH
+نوع: ${type}
+عنوان: ${title}
+مشخصات: ${level}
+قیمت: ${price} تومان
+توضیحات: ${description}`;
+
+ if(ADMIN==="YOUR_TELEGRAM_USERNAME"){
+  alert("ابتدا آیدی تلگرام مدیر باید در کد تنظیم شود.");
+  return;
+ }
+
+ window.open("https://t.me/"+ADMIN+"?text="+encodeURIComponent(message),"_blank");
+});
+
+renderAds();
+</script>
+</body>
+</html>
